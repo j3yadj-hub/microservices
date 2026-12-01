@@ -1,0 +1,201 @@
+# BookNotes Kubernetes deployment
+# --------------------
+# Before applying:
+# 1. Replace YOUR_DOCKERHUB_USER with your Docker Hub username
+# 2. Build and push the images (see README)
+#
+# Apply with:
+#   kubectl apply -f kubernetes/booknotes.yaml
+#
+# Access the UI (minikube):
+#   minikube service frontend-service
+#
+# Or open NodePort 30080 on the cluster node.
+
+# ConfigMap with hostnames used by the microservices
+# --------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booknotes-config
+  labels:
+    app: booknotes
+data:
+  mongo_host: "mongodb-service"
+  mongo_port: "27017"
+  mongo_db: "booknotes"
+  notes_api_host: "notes-service"
+  notes_api_port: "3001"
+---
+# MongoDB
+# --------------------
+# Database runs as its own microservice.
+# It does not need to scale. Persistent storage is via a PVC.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pvc
+  labels:
+    app: mongodb
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+  labels:
+    app: mongodb
+spec:
+  ports:
+  - port: 27017
+    targetPort: 27017
+  selector:
+    app: mongodb
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:6
+        ports:
+        - containerPort: 27017
+        volumeMounts:
+        - name: mongodb-data
+          mountPath: /data/db
+      volumes:
+      - name: mongodb-data
+        persistentVolumeClaim:
+          claimName: mongodb-pvc
+---
+# Notes API
+# --------------------
+# Provides the REST API for notes. Horizontally scalable.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-service
+  labels:
+    app: notes-api
+spec:
+  ports:
+  - port: 3001
+    targetPort: 3001
+  selector:
+    app: notes-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes-api
+  labels:
+    app: notes-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notes-api
+  template:
+    metadata:
+      labels:
+        app: notes-api
+    spec:
+      containers:
+      - name: notes-api
+        image: dockerdeveloperhub/notes-api:v1
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3001
+        env:
+        - name: PORT
+          value: "3001"
+        - name: MONGO_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: booknotes-config
+              key: mongo_host
+        - name: MONGO_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: booknotes-config
+              key: mongo_port
+        - name: MONGO_DB
+          valueFrom:
+            configMapKeyRef:
+              name: booknotes-config
+              key: mongo_db
+---
+# Frontend API
+# --------------------
+# Web UI + calls the Notes API. Also horizontally scalable.
+# Exposed outside the cluster with NodePort.
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  labels:
+    app: frontend-api
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 3000
+    targetPort: 3000
+    nodePort: 30080
+    protocol: TCP
+  selector:
+    app: frontend-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-api
+  labels:
+    app: frontend-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend-api
+  template:
+    metadata:
+      labels:
+        app: frontend-api
+    spec:
+      containers:
+      - name: frontend-api
+        image: dockerdeveloperhub/frontend-api:v1
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        env:
+        - name: PORT
+          value: "3000"
+        - name: NOTES_API_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: booknotes-config
+              key: notes_api_host
+        - name: NOTES_API_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: booknotes-config
+              key: notes_api_port

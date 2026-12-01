@@ -1,0 +1,24 @@
+doctype html
+html
+  head
+    title Add note - BookNotes
+    link(rel='stylesheet', href='/style.css')
+  body
+    h1 Add a note
+    p Served by pod: #{hostname}
+    p
+      a(href='/') Home
+      |  |
+      a(href='/list') List notes
+
+    if error
+      p.error #{error}
+
+    form(method='POST', action='/add')
+      label Book title
+      input(type='text', name='bookTitle', required=true)
+      label Author
+      input(type='text', name='author')
+      label Note
+      textarea(name='noteText', rows='5')
+      button(type='submit') Save note

@@ -1,0 +1,26 @@
+doctype html
+html
+  head
+    title Notes - BookNotes
+    link(rel='stylesheet', href='/style.css')
+  body
+    h1 Notes
+    p Served by pod: #{hostname}
+    p
+      a(href='/') Home
+      |  |
+      a(href='/add') Add a note
+
+    if error
+      p.error #{error}
+
+    if notes && notes.length
+      each note in notes
+        .note
+          h3 #{note.bookTitle}
+          p.author by #{note.author}
+          p #{note.noteText}
+          form(method='POST', action='/delete/' + note._id)
+            button(type='submit') Delete
+    else
+      p No notes yet.

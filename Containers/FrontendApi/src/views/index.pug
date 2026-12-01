@@ -1,0 +1,14 @@
+doctype html
+html
+  head
+    title BookNotes
+    link(rel='stylesheet', href='/style.css')
+  body
+    h1 BookNotes
+    p A small app for saving notes about books.
+    p Served by pod: #{hostname}
+    ul
+      li
+        a(href='/list') List notes
+      li
+        a(href='/add') Add a note
