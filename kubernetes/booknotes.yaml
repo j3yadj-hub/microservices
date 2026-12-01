@@ -120,7 +120,7 @@ spec:
     spec:
       containers:
       - name: notes-api
-        image: dockerdeveloperhub/notes-api:v1
+        image: j3yadj/notes-api:v1
         imagePullPolicy: Always
         ports:
         - containerPort: 3001
@@ -182,7 +182,7 @@ spec:
     spec:
       containers:
       - name: frontend-api
-        image: dockerdeveloperhub/frontend-api:v1
+        image: j3yadj/frontend-api:v1
         imagePullPolicy: Always
         ports:
         - containerPort: 3000
