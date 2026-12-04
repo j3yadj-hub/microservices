@@ -1,8 +1,8 @@
 # BookNotes Kubernetes deployment
 # --------------------
 # Before applying:
-# 1. Replace YOUR_DOCKERHUB_USER with your Docker Hub username
-# 2. Build and push the images (see README)
+# 1. Build and push images to Docker Hub user j3yadj (see README)
+# 2. Source: https://github.com/j3yadj-hub/microservices
 #
 # Apply with:
 #   kubectl apply -f kubernetes/booknotes.yaml
