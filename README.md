@@ -2,6 +2,9 @@
 
 Small microservice application for the Cloud Provisioning and Deployment assignment.
 
+**Repository:** https://github.com/j3yadj-hub/microservices  
+**Docker Hub:** `j3yadj/frontend-api:v1`, `j3yadj/notes-api:v1`
+
 BookNotes lets you save short notes about books through a web UI. The frontend calls a separate Notes API over REST. Notes are stored in MongoDB.
 
 ## What it does
@@ -52,35 +55,31 @@ makefile
 
 **Assignment report (description, architecture, benefits/challenges/security):** see [REPORT.md](REPORT.md).
 
+**Exact video script (what to say + which files to open):** see [video_guide.md](video_guide.md).
+
 ## 1. Build images
 
 ```bash
-make build DOCKERHUB_USER=yourusername
+make build
 ```
 
 Or manually:
 
 ```bash
-docker build -t yourusername/notes-api:v1 ./Containers/NotesApi
-docker build -t yourusername/frontend-api:v1 ./Containers/FrontendApi
+docker build -t j3yadj/notes-api:v1 ./Containers/NotesApi
+docker build -t j3yadj/frontend-api:v1 ./Containers/FrontendApi
 ```
 
 ## 2. Push to Docker Hub
 
 ```bash
 docker login
-make push DOCKERHUB_USER=yourusername
+make push
 ```
 
-## 3. Edit Kubernetes file
+## 3. Kubernetes images
 
-In `kubernetes/booknotes.yaml`, replace **both** occurrences of:
-
-```text
-YOUR_DOCKERHUB_USER
-```
-
-with your Docker Hub username.
+`kubernetes/booknotes.yaml` already uses `j3yadj/notes-api:v1` and `j3yadj/frontend-api:v1`.
 
 ## 4. Deploy
 

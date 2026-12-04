@@ -1,5 +1,4 @@
-# Replace with your Docker Hub username before pushing
-DOCKERHUB_USER ?= YOUR_DOCKERHUB_USER
+DOCKERHUB_USER ?= j3yadj
 
 .PHONY: build push deploy undeploy
 
@@ -11,7 +10,6 @@ push:
 	docker push $(DOCKERHUB_USER)/notes-api:v1
 	docker push $(DOCKERHUB_USER)/frontend-api:v1
 
-# After editing kubernetes/booknotes.yaml to use your Docker Hub username:
 deploy:
 	kubectl apply -f kubernetes/booknotes.yaml
 

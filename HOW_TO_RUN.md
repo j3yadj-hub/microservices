@@ -2,9 +2,9 @@
 
 There is already a short guide in `README.md`. This file has **step-by-step commands per operating system**.
 
-Replace `yourusername` with your Docker Hub username everywhere.
-
-Before anything else, open `kubernetes/booknotes.yaml` and replace **both** `YOUR_DOCKERHUB_USER` values with your Docker Hub username.
+**Repository:** https://github.com/j3yadj-hub/microservices  
+**Docker Hub user:** `j3yadj`  
+Images: `j3yadj/notes-api:v1`, `j3yadj/frontend-api:v1` (already set in `kubernetes/booknotes.yaml`).
 
 ---
 
@@ -125,18 +125,18 @@ cd path/to/task_333
 
 docker login
 
-docker build -t yourusername/notes-api:v1 ./Containers/NotesApi
-docker build -t yourusername/frontend-api:v1 ./Containers/FrontendApi
+docker build -t j3yadj/notes-api:v1 ./Containers/NotesApi
+docker build -t j3yadj/frontend-api:v1 ./Containers/FrontendApi
 
-docker push yourusername/notes-api:v1
-docker push yourusername/frontend-api:v1
+docker push j3yadj/notes-api:v1
+docker push j3yadj/frontend-api:v1
 ```
 
 Or with make (Ubuntu/macOS):
 
 ```bash
-make build DOCKERHUB_USER=yourusername
-make push DOCKERHUB_USER=yourusername
+make build DOCKERHUB_USER=j3yadj
+make push DOCKERHUB_USER=j3yadj
 ```
 
 **Windows (PowerShell):**
@@ -146,11 +146,11 @@ cd path\to\task_333
 
 docker login
 
-docker build -t yourusername/notes-api:v1 .\Containers\NotesApi
-docker build -t yourusername/frontend-api:v1 .\Containers\FrontendApi
+docker build -t j3yadj/notes-api:v1 .\Containers\NotesApi
+docker build -t j3yadj/frontend-api:v1 .\Containers\FrontendApi
 
-docker push yourusername/notes-api:v1
-docker push yourusername/frontend-api:v1
+docker push j3yadj/notes-api:v1
+docker push j3yadj/frontend-api:v1
 ```
 
 (`make` often is not installed on Windows, so use the `docker` commands above.)
@@ -255,7 +255,7 @@ Stop with `Ctrl+C`, then `docker compose down`.
 | Problem | What to do |
 |---------|------------|
 | `docker: permission denied` (Ubuntu) | Log out/in after `usermod -aG docker`, or use `sudo docker ...` |
-| Image pull errors | Check Docker Hub username in `booknotes.yaml`, and that you pushed both images |
+| Image pull errors | Confirm images `j3yadj/notes-api:v1` and `j3yadj/frontend-api:v1` exist on Docker Hub |
 | `Notes API returned 500` right after deploy | Wait for MongoDB pod to be Ready, then `kubectl rollout restart deployment/notes-api` |
 | `minikube service` unreachable | Use `kubectl port-forward svc/frontend-service 8080:3000` |
 | `make: command not found` (Windows) | Use the plain `docker build` / `docker push` commands |
@@ -265,8 +265,8 @@ Stop with `Ctrl+C`, then `docker compose down`.
 ## Quick checklist
 
 1. Docker running  
-2. Docker Hub username set in `kubernetes/booknotes.yaml`  
-3. Images built and pushed  
+2. Images built and pushed as `j3yadj/...:v1`  
+3. Repo available at https://github.com/j3yadj-hub/microservices  
 4. `minikube start`  
 5. `kubectl apply -f kubernetes/booknotes.yaml`  
 6. Pods `Running`  
